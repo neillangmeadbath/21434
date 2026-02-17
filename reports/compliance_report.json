@@ -1,0 +1,149 @@
+{
+  "model": {
+    "name": "ISO/SAE 21434 Compliance Support Model",
+    "version": "1.0.0",
+    "last_updated": "2026-02-17"
+  },
+  "assessment": {
+    "organization": "Example Automotive OEM",
+    "program": "EV Platform X",
+    "assessor": "Cybersecurity Office",
+    "date": "2026-02-17"
+  },
+  "overall_score": 0.49830916305916306,
+  "overall_score_100": 49.83,
+  "domain_scores": [
+    {
+      "domain_id": "GOV",
+      "domain_name": "Governance & Policy",
+      "domain_weight": 0.15,
+      "score": 0.7250000000000001,
+      "score_100": 72.5
+    },
+    {
+      "domain_id": "PCM",
+      "domain_name": "Project Cybersecurity Management",
+      "domain_weight": 0.2,
+      "score": 0.545,
+      "score_100": 54.5
+    },
+    {
+      "domain_id": "TARA",
+      "domain_name": "Item Definition & TARA",
+      "domain_weight": 0.2,
+      "score": 0.5636363636363636,
+      "score_100": 56.36
+    },
+    {
+      "domain_id": "REQ",
+      "domain_name": "Cybersecurity Goals & Requirements",
+      "domain_weight": 0.15,
+      "score": 0.35,
+      "score_100": 35.0
+    },
+    {
+      "domain_id": "DIV",
+      "domain_name": "Design, Integration & Verification",
+      "domain_weight": 0.15,
+      "score": 0.4090909090909091,
+      "score_100": 40.91
+    },
+    {
+      "domain_id": "OPS",
+      "domain_name": "Production, Operations & Incident Response",
+      "domain_weight": 0.1,
+      "score": 0.3611111111111111,
+      "score_100": 36.11
+    },
+    {
+      "domain_id": "CCA",
+      "domain_name": "Continuous Cybersecurity Activities",
+      "domain_weight": 0.05,
+      "score": 0.35714285714285715,
+      "score_100": 35.71
+    }
+  ],
+  "top_priority_gaps": [
+    {
+      "activity_id": "TARA-02",
+      "name": "Threat analysis and risk assessment performed",
+      "domain_id": "TARA",
+      "domain_name": "Item Definition & TARA",
+      "status": "in_progress",
+      "score": 0.5,
+      "priority_gap": 0.5,
+      "mandatory": true
+    },
+    {
+      "activity_id": "PCM-03",
+      "name": "Supplier cybersecurity interface",
+      "domain_id": "PCM",
+      "domain_name": "Project Cybersecurity Management",
+      "status": "planned",
+      "score": 0.25,
+      "priority_gap": 0.45,
+      "mandatory": true
+    },
+    {
+      "activity_id": "REQ-02",
+      "name": "Product requirements allocated",
+      "domain_id": "REQ",
+      "domain_name": "Cybersecurity Goals & Requirements",
+      "status": "planned",
+      "score": 0.25,
+      "priority_gap": 0.44999999999999996,
+      "mandatory": true
+    },
+    {
+      "activity_id": "DIV-03",
+      "name": "Cybersecurity verification and validation",
+      "domain_id": "DIV",
+      "domain_name": "Design, Integration & Verification",
+      "status": "planned",
+      "score": 0.25,
+      "priority_gap": 0.44999999999999996,
+      "mandatory": true
+    },
+    {
+      "activity_id": "PCM-02",
+      "name": "Cybersecurity case maintained",
+      "domain_id": "PCM",
+      "domain_name": "Project Cybersecurity Management",
+      "status": "in_progress",
+      "score": 0.5,
+      "priority_gap": 0.30000000000000004,
+      "mandatory": true
+    },
+    {
+      "activity_id": "TARA-03",
+      "name": "Attack paths and assumptions validated",
+      "domain_id": "TARA",
+      "domain_name": "Item Definition & TARA",
+      "status": "planned",
+      "score": 0.25,
+      "priority_gap": 0.30000000000000004,
+      "mandatory": false
+    },
+    {
+      "activity_id": "REQ-01",
+      "name": "Cybersecurity goals defined",
+      "domain_id": "REQ",
+      "domain_name": "Cybersecurity Goals & Requirements",
+      "status": "in_progress",
+      "score": 0.5,
+      "priority_gap": 0.3,
+      "mandatory": true
+    },
+    {
+      "activity_id": "DIV-01",
+      "name": "Secure architecture design implemented",
+      "domain_id": "DIV",
+      "domain_name": "Design, Integration & Verification",
+      "status": "in_progress",
+      "score": 0.5,
+      "priority_gap": 0.3,
+      "mandatory": true
+    }
+  ],
+  "missing_activities": []
+}

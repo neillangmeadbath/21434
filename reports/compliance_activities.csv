@@ -1,0 +1,22 @@
+activity_id,name,domain_id,domain_name,status,score,score_100,priority_gap,mandatory
+TARA-02,Threat analysis and risk assessment performed,TARA,Item Definition & TARA,in_progress,0.5,50.0,0.5,True
+PCM-03,Supplier cybersecurity interface,PCM,Project Cybersecurity Management,planned,0.25,25.0,0.45,True
+REQ-02,Product requirements allocated,REQ,Cybersecurity Goals & Requirements,planned,0.25,25.0,0.45,True
+DIV-03,Cybersecurity verification and validation,DIV,"Design, Integration & Verification",planned,0.25,25.0,0.45,True
+PCM-02,Cybersecurity case maintained,PCM,Project Cybersecurity Management,in_progress,0.5,50.0,0.3,True
+TARA-03,Attack paths and assumptions validated,TARA,Item Definition & TARA,planned,0.25,25.0,0.3,False
+REQ-01,Cybersecurity goals defined,REQ,Cybersecurity Goals & Requirements,in_progress,0.5,50.0,0.3,True
+DIV-01,Secure architecture design implemented,DIV,"Design, Integration & Verification",in_progress,0.5,50.0,0.3,True
+OPS-01,Production and post-production monitoring,OPS,"Production, Operations & Incident Response",planned,0.25,25.0,0.225,True
+REQ-03,Verification criteria defined,REQ,Cybersecurity Goals & Requirements,planned,0.25,25.0,0.225,True
+DIV-02,Secure implementation practices applied,DIV,"Design, Integration & Verification",in_progress,0.5,50.0,0.225,True
+OPS-02,Vulnerability management process,OPS,"Production, Operations & Incident Response",in_progress,0.5,50.0,0.2,True
+PCM-01,Cybersecurity plan per project,PCM,Project Cybersecurity Management,implemented,0.8,80.0,0.16,True
+TARA-01,Item definition completed,TARA,Item Definition & TARA,implemented,0.8,80.0,0.16,True
+OPS-03,Incident response and lessons learned,OPS,"Production, Operations & Incident Response",planned,0.25,25.0,0.15,True
+GOV-03,Competence and awareness program,GOV,Governance & Policy,in_progress,0.5,50.0,0.15,False
+GOV-01,Cybersecurity policy established,GOV,Governance & Policy,implemented,0.8,80.0,0.09,True
+GOV-02,Roles and responsibilities defined,GOV,Governance & Policy,implemented,0.8,80.0,0.09,True
+CCA-01,Change impact analysis for cybersecurity,CCA,Continuous Cybersecurity Activities,in_progress,0.5,50.0,0.075,True
+CCA-02,Toolchain and configuration integrity,CCA,Continuous Cybersecurity Activities,planned,0.25,25.0,0.075,False
+CCA-03,Audit and management review cycle,CCA,Continuous Cybersecurity Activities,planned,0.25,25.0,0.075,True

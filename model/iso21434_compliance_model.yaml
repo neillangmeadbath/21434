@@ -1,0 +1,237 @@
+model:
+  name: "ISO/SAE 21434 Compliance Support Model"
+  version: "1.0.0"
+  last_updated: "2026-02-17"
+  description: "Clause-aligned compliance activity model for automotive cybersecurity lifecycle governance."
+
+status_scale:
+  not_started: 0.0
+  planned: 0.25
+  in_progress: 0.5
+  implemented: 0.8
+  optimized: 1.0
+
+domains:
+  - id: GOV
+    name: "Governance & Policy"
+    weight: 0.15
+    activities:
+      - id: GOV-01
+        name: "Cybersecurity policy established"
+        clause_refs: ["Org-level governance"]
+        weight: 3
+        mandatory: true
+        owner_role: "Cybersecurity Management"
+        evidence_expected:
+          - "Approved cybersecurity policy"
+          - "Policy communication record"
+      - id: GOV-02
+        name: "Roles and responsibilities defined"
+        clause_refs: ["Org/project responsibilities"]
+        weight: 3
+        mandatory: true
+        owner_role: "Engineering Management"
+        evidence_expected:
+          - "RACI matrix"
+          - "Role descriptions"
+      - id: GOV-03
+        name: "Competence and awareness program"
+        clause_refs: ["Competence management"]
+        weight: 2
+        mandatory: false
+        owner_role: "HR / Cybersecurity Office"
+        evidence_expected:
+          - "Training plan"
+          - "Training completion logs"
+
+  - id: PCM
+    name: "Project Cybersecurity Management"
+    weight: 0.2
+    activities:
+      - id: PCM-01
+        name: "Cybersecurity plan per project"
+        clause_refs: ["Project planning"]
+        weight: 4
+        mandatory: true
+        owner_role: "Project Manager"
+        evidence_expected:
+          - "Project cybersecurity plan"
+          - "Milestones and gates"
+      - id: PCM-02
+        name: "Cybersecurity case maintained"
+        clause_refs: ["Assurance case"]
+        weight: 3
+        mandatory: true
+        owner_role: "Project Cybersecurity Lead"
+        evidence_expected:
+          - "Cybersecurity case baseline"
+          - "Case update history"
+      - id: PCM-03
+        name: "Supplier cybersecurity interface"
+        clause_refs: ["Distributed development"]
+        weight: 3
+        mandatory: true
+        owner_role: "Supplier Quality / Procurement"
+        evidence_expected:
+          - "Supplier requirements"
+          - "Interface agreements"
+
+  - id: TARA
+    name: "Item Definition & TARA"
+    weight: 0.2
+    activities:
+      - id: TARA-01
+        name: "Item definition completed"
+        clause_refs: ["Item definition"]
+        weight: 4
+        mandatory: true
+        owner_role: "System Engineering"
+        evidence_expected:
+          - "Item definition document"
+          - "Context and boundaries"
+      - id: TARA-02
+        name: "Threat analysis and risk assessment performed"
+        clause_refs: ["TARA"]
+        weight: 5
+        mandatory: true
+        owner_role: "Cybersecurity Engineering"
+        evidence_expected:
+          - "Threat scenarios"
+          - "Risk treatment decisions"
+      - id: TARA-03
+        name: "Attack paths and assumptions validated"
+        clause_refs: ["Risk validation"]
+        weight: 2
+        mandatory: false
+        owner_role: "Security Testing"
+        evidence_expected:
+          - "Attack path review"
+          - "Assumption tracking"
+
+  - id: REQ
+    name: "Cybersecurity Goals & Requirements"
+    weight: 0.15
+    activities:
+      - id: REQ-01
+        name: "Cybersecurity goals defined"
+        clause_refs: ["Goals definition"]
+        weight: 4
+        mandatory: true
+        owner_role: "Cybersecurity Engineering"
+        evidence_expected:
+          - "Cybersecurity goals list"
+          - "Traceability to risks"
+      - id: REQ-02
+        name: "Product requirements allocated"
+        clause_refs: ["Requirements allocation"]
+        weight: 4
+        mandatory: true
+        owner_role: "System Engineering"
+        evidence_expected:
+          - "Allocated requirements"
+          - "Traceability matrix"
+      - id: REQ-03
+        name: "Verification criteria defined"
+        clause_refs: ["Requirement verification planning"]
+        weight: 2
+        mandatory: true
+        owner_role: "Verification Lead"
+        evidence_expected:
+          - "Verification plan"
+          - "Acceptance criteria"
+
+  - id: DIV
+    name: "Design, Integration & Verification"
+    weight: 0.15
+    activities:
+      - id: DIV-01
+        name: "Secure architecture design implemented"
+        clause_refs: ["Concept and architecture"]
+        weight: 4
+        mandatory: true
+        owner_role: "System Architect"
+        evidence_expected:
+          - "Architecture views"
+          - "Security mechanisms mapping"
+      - id: DIV-02
+        name: "Secure implementation practices applied"
+        clause_refs: ["Implementation"]
+        weight: 3
+        mandatory: true
+        owner_role: "Software Lead"
+        evidence_expected:
+          - "Secure coding checklist"
+          - "Code review evidence"
+      - id: DIV-03
+        name: "Cybersecurity verification and validation"
+        clause_refs: ["Verification and validation"]
+        weight: 4
+        mandatory: true
+        owner_role: "Test Lead"
+        evidence_expected:
+          - "Security test reports"
+          - "Defect closure records"
+
+  - id: OPS
+    name: "Production, Operations & Incident Response"
+    weight: 0.1
+    activities:
+      - id: OPS-01
+        name: "Production and post-production monitoring"
+        clause_refs: ["Operations monitoring"]
+        weight: 3
+        mandatory: true
+        owner_role: "CSIRT / Operations"
+        evidence_expected:
+          - "Monitoring procedures"
+          - "Incident logs"
+      - id: OPS-02
+        name: "Vulnerability management process"
+        clause_refs: ["Vulnerability management"]
+        weight: 4
+        mandatory: true
+        owner_role: "Product Security"
+        evidence_expected:
+          - "Disclosure process"
+          - "Remediation SLAs"
+      - id: OPS-03
+        name: "Incident response and lessons learned"
+        clause_refs: ["Incident response"]
+        weight: 2
+        mandatory: true
+        owner_role: "CSIRT"
+        evidence_expected:
+          - "Incident playbooks"
+          - "Post-incident reviews"
+
+  - id: CCA
+    name: "Continuous Cybersecurity Activities"
+    weight: 0.05
+    activities:
+      - id: CCA-01
+        name: "Change impact analysis for cybersecurity"
+        clause_refs: ["Change management"]
+        weight: 3
+        mandatory: true
+        owner_role: "Configuration Management"
+        evidence_expected:
+          - "Change records"
+          - "Impact analysis notes"
+      - id: CCA-02
+        name: "Toolchain and configuration integrity"
+        clause_refs: ["Supporting processes"]
+        weight: 2
+        mandatory: false
+        owner_role: "DevOps / IT"
+        evidence_expected:
+          - "Tool qualification records"
+          - "Configuration baselines"
+      - id: CCA-03
+        name: "Audit and management review cycle"
+        clause_refs: ["Continuous improvement"]
+        weight: 2
+        mandatory: true
+        owner_role: "Quality Assurance"
+        evidence_expected:
+          - "Internal audit reports"
+          - "Management review minutes"

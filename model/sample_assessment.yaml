@@ -1,0 +1,34 @@
+assessment:
+  organization: "Example Automotive OEM"
+  program: "EV Platform X"
+  assessor: "Cybersecurity Office"
+  date: "2026-02-17"
+
+activity_status:
+  GOV-01: implemented
+  GOV-02: implemented
+  GOV-03: in_progress
+
+  PCM-01: implemented
+  PCM-02: in_progress
+  PCM-03: planned
+
+  TARA-01: implemented
+  TARA-02: in_progress
+  TARA-03: planned
+
+  REQ-01: in_progress
+  REQ-02: planned
+  REQ-03: planned
+
+  DIV-01: in_progress
+  DIV-02: in_progress
+  DIV-03: planned
+
+  OPS-01: planned
+  OPS-02: in_progress
+  OPS-03: planned
+
+  CCA-01: in_progress
+  CCA-02: planned
+  CCA-03: planned
