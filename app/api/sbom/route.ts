@@ -125,6 +125,40 @@ function buildCycloneDxJson(repoUrl: string, source: string, components: BomComp
   };
 }
 
+function buildSpdxJson(repoUrl: string, source: string, components: BomComponent[]) {
+  const created = new Date().toISOString();
+  return {
+    spdxVersion: "SPDX-2.3",
+    dataLicense: "CC0-1.0",
+    SPDXID: "SPDXRef-DOCUMENT",
+    name: `SBOM for ${repoUrl}`,
+    documentNamespace: `https://21434.vercel.app/spdx/${encodeURIComponent(repoUrl)}/${Date.now()}`,
+    creationInfo: {
+      created,
+      creators: ["Tool: 21434-app/repo-manifest-scanner-1.0.0"]
+    },
+    comment: `Generated from ${source}`,
+    packages: components.map((component, index) => ({
+      SPDXID: `SPDXRef-Package-${index + 1}`,
+      name: component.name,
+      versionInfo: component.version,
+      downloadLocation: "NOASSERTION",
+      licenseConcluded: "NOASSERTION",
+      licenseDeclared: "NOASSERTION",
+      filesAnalyzed: false,
+      externalRefs: component.purl
+        ? [
+            {
+              referenceCategory: "PACKAGE-MANAGER",
+              referenceType: "purl",
+              referenceLocator: component.purl
+            }
+          ]
+        : []
+    }))
+  };
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { repositoryUrl } = (await request.json()) as { repositoryUrl?: string };
@@ -164,7 +198,8 @@ export async function POST(request: NextRequest) {
     }
 
     const deduped = uniqueComponents(components);
-    const sbom = buildCycloneDxJson(repoUrl, repoScan.source, deduped);
+    const sbomCycloneDx = buildCycloneDxJson(repoUrl, repoScan.source, deduped);
+    const sbomSpdx = buildSpdxJson(repoUrl, repoScan.source, deduped);
 
     return NextResponse.json({
       summary: {
@@ -173,7 +208,10 @@ export async function POST(request: NextRequest) {
         componentsDetected: deduped.length
       },
       manifests: parsedManifests,
-      sbom
+      sbom: {
+        cyclonedx: sbomCycloneDx,
+        spdx: sbomSpdx
+      }
     });
   } catch {
     return NextResponse.json(

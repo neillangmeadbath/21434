@@ -112,6 +112,76 @@ button:disabled {
   margin-bottom: 8px;
 }
 
+.example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  background: #eef4ff;
+  color: #1d3f72;
+  border: 1px solid #cfe0ff;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.chat-log {
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  max-height: 340px;
+  overflow-y: auto;
+  background: #fcfcfd;
+}
+
+.chat-message {
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.chat-message.user {
+  background: #eff8ff;
+}
+
+.chat-message.assistant {
+  background: #f6fef9;
+}
+
+.chat-message p {
+  white-space: pre-wrap;
+  margin: 4px 0 0;
+}
+
+.chat-input {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.chat-input input {
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.chat-error {
+  color: #b42318;
+  margin-top: 8px;
+}
+
+.chat-status {
+  color: #175cd3;
+  margin: 2px 0 8px;
+  font-size: 13px;
+}
+
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

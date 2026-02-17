@@ -49,9 +49,31 @@ type SbomResponse = {
     componentsDetected: number;
   };
   manifests: string[];
-  sbom: Record<string, unknown>;
+  sbom: {
+    cyclonedx: Record<string, unknown>;
+    spdx: Record<string, unknown>;
+  };
   error?: string;
 };
+
+type ChatResponse = {
+  answer: string;
+  source: string;
+  exampleQuestions: string[];
+  error?: string;
+};
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  text: string;
+};
+
+const DEFAULT_CHAT_EXAMPLES = [
+  "What documents are typically needed for ISO 21434 audits?",
+  "How should I structure TARA outputs for traceability?",
+  "What is the difference between CycloneDX and SPDX for automotive compliance?",
+  "How do I map supplier evidence to ISO 21434 activities?"
+];
 
 function downloadBlob(content: string, filename: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
@@ -82,6 +104,18 @@ function buildGapCsv(result: AnalysisResponse): string {
   return lines.join("\n");
 }
 
+function buildChatTranscript(messages: ChatMessage[]): string {
+  const timestamp = new Date().toISOString();
+  const lines = [`ISO 21434 Chat Transcript`, `Generated: ${timestamp}`, ""];
+  messages.forEach((message) => {
+    const speaker = message.role === "assistant" ? "Assistant" : "User";
+    lines.push(`${speaker}:`);
+    lines.push(message.text);
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
 export default function HomePage() {
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [repositoryUrl, setRepositoryUrl] = useState("");
@@ -91,8 +125,29 @@ export default function HomePage() {
   const [sbomLoading, setSbomLoading] = useState(false);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
   const [sbomResult, setSbomResult] = useState<SbomResponse | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+    {
+      role: "assistant",
+      text:
+        "Ask me questions about ISO/SAE 21434. I can answer from built-in guidance and include web context when available."
+    }
+  ]);
+  const [chatQuestion, setChatQuestion] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatExamples, setChatExamples] = useState<string[]>(DEFAULT_CHAT_EXAMPLES);
+  const [copyStatus, setCopyStatus] = useState("");
   const [error, setError] = useState("");
   const [sbomError, setSbomError] = useState("");
+  const [chatError, setChatError] = useState("");
+
+  const latestAssistantAnswer = useMemo(() => {
+    for (let index = chatMessages.length - 1; index >= 0; index -= 1) {
+      if (chatMessages[index].role === "assistant") {
+        return chatMessages[index].text;
+      }
+    }
+    return "";
+  }, [chatMessages]);
 
   const selectedChecklist = useMemo(
     () => Object.entries(checkedItems).filter(([, checked]) => checked).map(([id]) => id),
@@ -165,7 +220,7 @@ export default function HomePage() {
 
       setSbomResult(payload);
       downloadBlob(
-        JSON.stringify(payload.sbom, null, 2),
+        JSON.stringify(payload.sbom.cyclonedx, null, 2),
         "sbom.cyclonedx.json",
         "application/json"
       );
@@ -198,6 +253,75 @@ export default function HomePage() {
     downloadBlob(buildGapCsv(result), "iso21434-gap-analysis.csv", "text/csv");
   }
 
+  async function askChat(question: string) {
+    const trimmed = question.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    setChatLoading(true);
+    setChatError("");
+    setChatMessages((prev) => [...prev, { role: "user", text: trimmed }]);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ question: trimmed })
+      });
+
+      const payload = (await response.json()) as ChatResponse;
+      if (!response.ok) {
+        throw new Error(payload.error || "Chat request failed");
+      }
+
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          text: payload.answer
+        }
+      ]);
+      if (payload.exampleQuestions?.length) {
+        setChatExamples(payload.exampleQuestions);
+      }
+      setChatQuestion("");
+    } catch (chatRequestError) {
+      setChatError(
+        chatRequestError instanceof Error ? chatRequestError.message : "Could not get chat answer"
+      );
+    } finally {
+      setChatLoading(false);
+    }
+  }
+
+  function handleChatSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void askChat(chatQuestion);
+  }
+
+  async function copyLatestAnswer() {
+    if (!latestAssistantAnswer) {
+      setCopyStatus("No assistant answer available yet.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(latestAssistantAnswer);
+      setCopyStatus("Latest answer copied.");
+    } catch {
+      setCopyStatus("Clipboard copy failed on this browser.");
+    }
+  }
+
+  function exportChatTranscript() {
+    if (!chatMessages.length) {
+      return;
+    }
+    downloadBlob(buildChatTranscript(chatMessages), "iso21434-chat-transcript.txt", "text/plain");
+  }
+
   return (
     <main className="page">
       <section className="panel">
@@ -207,6 +331,56 @@ export default function HomePage() {
           optionally upload a project ZIP. The assistant produces a gap analysis and artifact scan,
           including SBOM coverage.
         </p>
+      </section>
+
+      <section className="panel">
+        <h2>ISO 21434 Chat Assistant</h2>
+        <p>Ask questions about the standard and compliance activities.</p>
+        <div className="example-chips">
+          {chatExamples.map((question) => (
+            <button
+              key={question}
+              type="button"
+              className="chip"
+              onClick={() => {
+                setChatQuestion(question);
+                void askChat(question);
+              }}
+              disabled={chatLoading}
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+        <div className="inline-actions">
+          <button type="button" onClick={() => void copyLatestAnswer()}>
+            Copy Latest Answer
+          </button>
+          <button type="button" onClick={exportChatTranscript}>
+            Export Chat Transcript
+          </button>
+        </div>
+        {copyStatus && <p className="chat-status">{copyStatus}</p>}
+        <div className="chat-log">
+          {chatMessages.map((message, index) => (
+            <div key={`${message.role}-${index}`} className={`chat-message ${message.role}`}>
+              <strong>{message.role === "assistant" ? "Assistant" : "You"}</strong>
+              <p>{message.text}</p>
+            </div>
+          ))}
+        </div>
+        <form className="chat-input" onSubmit={handleChatSubmit}>
+          <input
+            type="text"
+            placeholder="Ask about ISO 21434 controls, artifacts, TARA, SBOM..."
+            value={chatQuestion}
+            onChange={(event) => setChatQuestion(event.target.value)}
+          />
+          <button type="submit" disabled={chatLoading}>
+            {chatLoading ? "Thinking..." : "Ask"}
+          </button>
+        </form>
+        {chatError && <p className="chat-error">{chatError}</p>}
       </section>
 
       <form className="panel" onSubmit={handleSubmit}>
@@ -307,13 +481,25 @@ export default function HomePage() {
               type="button"
               onClick={() =>
                 downloadBlob(
-                  JSON.stringify(sbomResult.sbom, null, 2),
+                  JSON.stringify(sbomResult.sbom.cyclonedx, null, 2),
                   "sbom.cyclonedx.json",
                   "application/json"
                 )
               }
             >
-              Download SBOM JSON
+              Download CycloneDX SBOM
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadBlob(
+                  JSON.stringify(sbomResult.sbom.spdx, null, 2),
+                  "sbom.spdx.json",
+                  "application/json"
+                )
+              }
+            >
+              Download SPDX SBOM
             </button>
           </div>
         </section>
