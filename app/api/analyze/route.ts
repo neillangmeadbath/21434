@@ -1,13 +1,8 @@
 import JSZip from "jszip";
 import { NextRequest, NextResponse } from "next/server";
 
+import { scanGitHubRepository } from "@/lib/githubRepo";
 import { ARTIFACT_REQUIREMENTS, ISO21434_CHECKLIST } from "@/lib/iso21434";
-
-type RepoScanResult = {
-  fileNames: string[];
-  source: string;
-  warning?: string;
-};
 
 function parseChecklist(completed: string | null): Set<string> {
   if (!completed) {
@@ -31,83 +26,6 @@ async function scanZipFile(file: File): Promise<string[]> {
     }
   });
   return names;
-}
-
-function parseGitHubUrl(repoUrl: string): { owner: string; repo: string } | null {
-  const match = repoUrl
-    .trim()
-    .match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/\s#?]+?)(?:\.git)?\/?$/i);
-  if (!match) {
-    return null;
-  }
-  return { owner: match[1], repo: match[2] };
-}
-
-async function scanRepository(repoUrl: string): Promise<RepoScanResult> {
-  const parsed = parseGitHubUrl(repoUrl);
-  if (!parsed) {
-    return {
-      source: "repo",
-      fileNames: [],
-      warning: "Repository scanning currently supports public GitHub URLs only."
-    };
-  }
-
-  const githubToken = process.env.GITHUB_TOKEN;
-  const githubHeaders: HeadersInit = {
-    Accept: "application/vnd.github+json"
-  };
-  if (githubToken) {
-    githubHeaders.Authorization = `Bearer ${githubToken}`;
-  }
-
-  const repoResponse = await fetch(
-    `https://api.github.com/repos/${parsed.owner}/${parsed.repo}`,
-    {
-      headers: githubHeaders,
-      next: { revalidate: 0 }
-    }
-  );
-
-  if (!repoResponse.ok) {
-    return {
-      source: `github:${parsed.owner}/${parsed.repo}`,
-      fileNames: [],
-      warning: "Unable to read repository metadata (check URL visibility/rate limits)."
-    };
-  }
-
-  const repoMeta = (await repoResponse.json()) as { default_branch?: string };
-  const branch = repoMeta.default_branch || "main";
-
-  const treeResponse = await fetch(
-    `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/git/trees/${branch}?recursive=1`,
-    {
-      headers: githubHeaders,
-      next: { revalidate: 0 }
-    }
-  );
-
-  if (!treeResponse.ok) {
-    return {
-      source: `github:${parsed.owner}/${parsed.repo}@${branch}`,
-      fileNames: [],
-      warning: "Unable to retrieve repository file tree."
-    };
-  }
-
-  const treeData = (await treeResponse.json()) as {
-    tree?: Array<{ path?: string; type?: string }>;
-  };
-
-  const fileNames = (treeData.tree || [])
-    .filter((entry) => entry.type === "blob" && Boolean(entry.path))
-    .map((entry) => entry.path as string);
-
-  return {
-    source: `github:${parsed.owner}/${parsed.repo}@${branch}`,
-    fileNames
-  };
 }
 
 function evaluateArtifacts(fileNames: string[]) {
@@ -153,7 +71,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (repositoryUrl) {
-      const repoResult = await scanRepository(repositoryUrl);
+      const repoResult = await scanGitHubRepository(repositoryUrl);
       fileNames.push(...repoResult.fileNames);
       intakeSources.push(repoResult.source);
       if (repoResult.warning) {

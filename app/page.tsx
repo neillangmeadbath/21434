@@ -42,14 +42,57 @@ type AnalysisResponse = {
   error?: string;
 };
 
+type SbomResponse = {
+  summary: {
+    repository: string;
+    manifestFilesScanned: number;
+    componentsDetected: number;
+  };
+  manifests: string[];
+  sbom: Record<string, unknown>;
+  error?: string;
+};
+
+function downloadBlob(content: string, filename: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+function buildGapCsv(result: AnalysisResponse): string {
+  const headers = ["type", "id", "title", "domain", "recommendation"];
+  const rows: string[][] = [];
+
+  result.gaps.checklist.forEach((gap) => {
+    rows.push(["checklist", gap.id, gap.title, gap.domain, gap.recommendation]);
+  });
+
+  result.gaps.artifacts.forEach((gap) => {
+    rows.push(["artifact", gap.id, gap.title, "Artifacts", gap.recommendation]);
+  });
+
+  const escapeCell = (value: string) => `"${value.replaceAll('"', '""')}"`;
+  const lines = [headers.join(","), ...rows.map((row) => row.map(escapeCell).join(","))];
+  return lines.join("\n");
+}
+
 export default function HomePage() {
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [repositoryUrl, setRepositoryUrl] = useState("");
   const [documents, setDocuments] = useState<FileList | null>(null);
   const [projectZip, setProjectZip] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [sbomLoading, setSbomLoading] = useState(false);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
+  const [sbomResult, setSbomResult] = useState<SbomResponse | null>(null);
   const [error, setError] = useState("");
+  const [sbomError, setSbomError] = useState("");
 
   const selectedChecklist = useMemo(
     () => Object.entries(checkedItems).filter(([, checked]) => checked).map(([id]) => id),
@@ -95,6 +138,64 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleGenerateSbom() {
+    setSbomLoading(true);
+    setSbomError("");
+    setSbomResult(null);
+
+    try {
+      if (!repositoryUrl.trim()) {
+        throw new Error("Please provide a GitHub repository URL first.");
+      }
+
+      const response = await fetch("/api/sbom", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ repositoryUrl: repositoryUrl.trim() })
+      });
+
+      const payload = (await response.json()) as SbomResponse;
+      if (!response.ok) {
+        throw new Error(payload.error || "SBOM generation failed");
+      }
+
+      setSbomResult(payload);
+      downloadBlob(
+        JSON.stringify(payload.sbom, null, 2),
+        "sbom.cyclonedx.json",
+        "application/json"
+      );
+    } catch (sbomGenerationError) {
+      setSbomError(
+        sbomGenerationError instanceof Error
+          ? sbomGenerationError.message
+          : "Could not generate SBOM"
+      );
+    } finally {
+      setSbomLoading(false);
+    }
+  }
+
+  function downloadGapReportJson() {
+    if (!result) {
+      return;
+    }
+    downloadBlob(
+      JSON.stringify(result, null, 2),
+      "iso21434-gap-analysis.json",
+      "application/json"
+    );
+  }
+
+  function downloadGapReportCsv() {
+    if (!result) {
+      return;
+    }
+    downloadBlob(buildGapCsv(result), "iso21434-gap-analysis.csv", "text/csv");
   }
 
   return (
@@ -151,6 +252,11 @@ export default function HomePage() {
             value={repositoryUrl}
             onChange={(event) => setRepositoryUrl(event.target.value)}
           />
+          <div className="inline-actions">
+            <button type="button" onClick={handleGenerateSbom} disabled={sbomLoading}>
+              {sbomLoading ? "Generating SBOM..." : "Generate SBOM from GitHub Repo"}
+            </button>
+          </div>
         </div>
         <div className="field-block">
           <label htmlFor="projectZip">Upload project ZIP</label>
@@ -174,9 +280,56 @@ export default function HomePage() {
         </section>
       )}
 
+      {sbomError && (
+        <section className="panel error">
+          <h2>SBOM generation error</h2>
+          <p>{sbomError}</p>
+        </section>
+      )}
+
+      {sbomResult && (
+        <section className="panel results">
+          <h2>SBOM Result</h2>
+          <p>
+            Repository: {sbomResult.summary.repository} | Manifests scanned: {" "}
+            {sbomResult.summary.manifestFilesScanned} | Components detected: {" "}
+            {sbomResult.summary.componentsDetected}
+          </p>
+          {sbomResult.manifests.length > 0 && (
+            <ul className="simple-list">
+              {sbomResult.manifests.map((manifest) => (
+                <li key={manifest}>{manifest}</li>
+              ))}
+            </ul>
+          )}
+          <div className="inline-actions">
+            <button
+              type="button"
+              onClick={() =>
+                downloadBlob(
+                  JSON.stringify(sbomResult.sbom, null, 2),
+                  "sbom.cyclonedx.json",
+                  "application/json"
+                )
+              }
+            >
+              Download SBOM JSON
+            </button>
+          </div>
+        </section>
+      )}
+
       {result && (
         <section className="panel results">
           <h2>3) Results</h2>
+          <div className="inline-actions">
+            <button type="button" onClick={downloadGapReportJson}>
+              Download Gap Report (JSON)
+            </button>
+            <button type="button" onClick={downloadGapReportCsv}>
+              Download Gap Report (CSV)
+            </button>
+          </div>
           <div className="summary-grid">
             <article>
               <h3>Checklist completion</h3>

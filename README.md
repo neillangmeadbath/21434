@@ -6,6 +6,8 @@ This repository now includes:
 - Checklist-driven gap analysis
 - Evidence intake via uploaded files, public GitHub repository URL, and project ZIP upload
 - Artifact scanning for SBOM and key ISO 21434 work products
+- Downloadable gap analysis reports (JSON and CSV)
+- Generate SBOM from GitHub repository option (CycloneDX JSON)
 
 The repository includes a practical model to support cybersecurity compliance activities aligned with ISO/SAE 21434 in automotive development programs.
 
@@ -51,6 +53,8 @@ The app will guide users through:
 - Linking a public GitHub repo
 - Uploading a project ZIP
 - Running a gap analysis with artifact detection (including SBOM)
+- Downloading gap reports as JSON or CSV
+- Generating and downloading SBOM from the linked GitHub repo
 
 ## Deploy to Vercel (`https://21434.vercel.app/`)
 
