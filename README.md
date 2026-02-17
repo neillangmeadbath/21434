@@ -1,6 +1,13 @@
-# ISO/SAE 21434 Compliance Support Model
+# ISO/SAE 21434 Compliance Support Model + Web App
 
-This repository includes a practical model to support cybersecurity compliance activities aligned with ISO/SAE 21434 in automotive development programs.
+This repository now includes:
+- A deployable Next.js web app for guided ISO/SAE 21434 compliance workflow
+- Username/password protection (`tuxera` / `tuxera` by default)
+- Checklist-driven gap analysis
+- Evidence intake via uploaded files, public GitHub repository URL, and project ZIP upload
+- Artifact scanning for SBOM and key ISO 21434 work products
+
+The repository includes a practical model to support cybersecurity compliance activities aligned with ISO/SAE 21434 in automotive development programs.
 
 The model is designed for:
 - Compliance planning
@@ -13,12 +20,58 @@ It does **not** reproduce standard text. It provides an implementation framework
 
 ## What is included
 
+- `app/`, `middleware.ts`, `lib/iso21434.ts`
+	- Vercel-ready web application and analysis API.
+- `.env.example`
+	- Environment configuration template.
+- `tools/score_compliance.py`
+	- CLI scoring utility.
+
 - `model/iso21434_compliance_model.yaml`
 	- Core compliance model with domains, activities, expected work products, and weights.
 - `model/sample_assessment.yaml`
 	- Example organization assessment input.
 - `tools/score_compliance.py`
 	- Script that scores maturity and highlights priority gaps.
+
+## Web app quick start
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` and log in with:
+- Username: `tuxera`
+- Password: `tuxera`
+
+The app will guide users through:
+- ISO 21434 checklist completion
+- Uploading documents
+- Linking a public GitHub repo
+- Uploading a project ZIP
+- Running a gap analysis with artifact detection (including SBOM)
+
+## Deploy to Vercel (`https://21434.vercel.app/`)
+
+1. Import this repo into Vercel (or run `vercel` in the repo).
+2. In project settings, set environment variables:
+	- `APP_BASIC_USER=tuxera`
+	- `APP_BASIC_PASSWORD=tuxera`
+	- `GITHUB_TOKEN=<optional>`
+3. Ensure your Vercel project is assigned the `21434.vercel.app` domain.
+4. Deploy to production.
+
+CLI deployment example:
+
+```bash
+npm install
+npm run build
+npm i -g vercel
+vercel --prod
+```
+
+If `21434.vercel.app` is already attached to your Vercel project, production deploys will update that URL.
 
 ## Model structure
 
